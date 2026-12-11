@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OmniShots: Multi-Shot Audio-Video Generation from Multi-Modal Identities</title>
+  <meta name="description" content="AAAI 2027. OmniShots jointly generates multi-shot video and audio from paired image and voice references, with independent shot and speech schedules.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="OmniShots: Multi-Shot Audio-Video Generation from Multi-Modal Identities (AAAI 2027)">
+  <meta name="author" content="Jiachen An, Chi-Man Pun, Zhiyuan Li, Xingyilang Yin, Xiaodong Cun">
+  <meta property="og:description" content="Multi-shot audio-video generation with multiple paired visual and vocal identities and decoupled shot and speech schedules.">
+  <!-- TODO: set the absolute URL of the deployed site so link previews work, e.g. https://YOUR-SITE/static/images/og_image.jpg -->
+  <meta property="og:image" content="static/images/og_image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css?v=2">
+</head>
+<body>
+
+<header class="hero">
+  <h1><span class="method">OmniShots</span>: Multi-Shot Audio-Video Generation from Multi-Modal Identities</h1>
+
+  <p class="venue">AAAI 2027</p>
+
+  <p class="authors">
+    <span>Jiachen An<sup>1,2</sup></span>
+    <span>Chi-Man Pun<sup>1,✉</sup></span>
+    <span>Zhiyuan Li<sup>1,2</sup></span>
+    <span>Xingyilang Yin<sup>1,2</sup></span>
+    <span>Xiaodong Cun<sup>2,✉</sup></span>
+  </p>
+  <p class="affiliations">
+    <span><sup>1</sup>University of Macau</span>
+    <span><sup>2</sup>Great Bay University</span>
+  </p>
+  <p class="notes"><sup>✉</sup>Corresponding authors</p>
+
+  <nav class="links" aria-label="Project links">
+    <!-- TODO: when public, turn these into links: <a class="button" href="https://arxiv.org/abs/XXXX.XXXXX">Paper</a> -->
+    <span class="button disabled" title="Coming soon">Paper (coming soon)</span>
+    <span class="button disabled" title="Coming soon">Code (coming soon)</span>
+    <a class="button" href="#demo">Demo video</a>
+    <a class="button ghost" href="#bibtex">BibTeX</a>
+  </nav>
+</header>
+
+<main>
+
+  <figure class="wide teaser">
+    <img src="static/images/teaser.jpg" width="1937" height="898" alt="Three OmniShots examples. Each takes two paired image and voice references, a video schedule, an audio schedule and captions, and produces a multi-shot clip with speech: an in-shot speaker turn, speech continuing across shots, and shot changes aligned with speaker turns.">
+    <figcaption>Given paired image and voice references plus independent shot and speech schedules, OmniShots generates multi-shot video with dialogue in one pass. Who is on screen and who is speaking are controlled separately.</figcaption>
+  </figure>
+
+  <section id="abstract">
+    <h2>Abstract</h2>
+    <p>We propose OmniShots, a multimodal identity-reference framework for jointly generating multi-shot video and audio from a detailed narrative prompt describing scenes, together with accompanying dialogue scripts. This task involves multiple visual and acoustic identities, making the direct application of existing methods prone to inconsistencies across visual identities and between visual and audio identities. Moreover, each modality requires precise temporal control to ensure that visual identities and speech are accurately aligned throughout the generated sequence.</p>
+    <p>To achieve this goal, we first construct <strong>OmniShots-Data</strong> with independently annotated shot and audio schedules, which we use to control shot transitions and speaker turns. To resolve intra-modal reference ambiguity, we introduce <strong>Multi-Identity Masked Attention</strong>, which allows each video or audio target latent to attend only to its schedule-assigned reference. To prevent identity misbinding between modalities, <strong>Omni-ID Embedding</strong> assigns shared identity codes to audio and video latents before AV cross-attention, binding each appearance to its corresponding timbre. We further propose a two-stage <strong>progressive training</strong> strategy that first learns visual appearance injection and audio timbre cloning independently, followed by joint audio-video optimization to strengthen cross-modal identity binding. Extensive experiments demonstrate that OmniShots improves cross-shot visual identity preservation, timbre similarity, and audio-video identity binding while maintaining competitive generation quality and audio-video synchronization.</p>
+  </section>
+
+  <section id="demo">
+    <h2>Demo video</h2>
+    <p class="lede">Turn the sound on: every clip is generated together with its dialogue. Jump to a part with the chapters below.</p>
+    <div class="player">
+      <video id="demo-video" controls playsinline preload="metadata" poster="static/videos/demo_poster.jpg">
+        <source src="static/videos/demo.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="chapters" id="chapters" aria-label="Video chapters">
+      <div class="chapter-group">
+        <span class="chapter-label">Results</span>
+        <button type="button" data-t="10">In-Shot Speaker Turn</button>
+        <button type="button" data-t="24">Cross Shot Speech</button>
+        <button type="button" data-t="38.5">Shot–Turn Alignment</button>
+      </div>
+      <div class="chapter-group">
+        <span class="chapter-label">Comparisons</span>
+        <button type="button" data-t="70">In-Shot Speaker Turn</button>
+        <button type="button" data-t="129">Cross Shot Speech</button>
+        <button type="button" data-t="191">Shot–Turn Alignment</button>
+      </div>
+      <div class="chapter-group">
+        <span class="chapter-label">Ablations</span>
+        <button type="button" data-t="256.5">Masked Attention</button>
+        <button type="button" data-t="286">Omni-ID Embedding</button>
+        <button type="button" data-t="319">Progressive Training</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="control">
+    <h2>Two schedules, three kinds of dialogue</h2>
+    <p>A conversation on film rarely cuts exactly when the speaker changes. OmniShots takes one schedule for what is <em>visible</em> and another for what is <em>audible</em>, so the two can agree or drift apart as the scene needs. The bars below are the schedules of the three examples in the figure above, colored by <span class="chip a">identity A</span> and <span class="chip b">identity B</span>.</p>
+
+    <div class="cards">
+      <article class="card">
+        <h3>In-Shot Speaker Turn</h3>
+        <p>The camera stays on one person while the voice passes to the other and back.</p>
+        <div class="schedule" data-end="5.2"
+             data-video="0,0.6,a;0.6,5.2,b"
+             data-audio="0,1.8,b;1.8,2.7,a;2.7,5.2,b"></div>
+        <button type="button" class="watch" data-t="10">Watch example</button>
+      </article>
+      <article class="card">
+        <h3>Cross Shot Speech</h3>
+        <p>One line of speech keeps going while the picture cuts between speaker and listener.</p>
+        <div class="schedule" data-end="6.0"
+             data-video="0,0.9,a;0.9,2.7,b;2.7,4.4,a;4.4,5.7,b;5.7,6.0,a"
+             data-audio="0,0.9,a;0.9,6.0,b"></div>
+        <button type="button" class="watch" data-t="24">Watch example</button>
+      </article>
+      <article class="card">
+        <h3>Shot–Turn Alignment</h3>
+        <p>Each cut lands on a change of speaker, as in a classic shot / reverse shot exchange.</p>
+        <div class="schedule" data-end="5.3"
+             data-video="0,1.0,a;1.0,4.1,b;4.1,5.3,a"
+             data-audio="0,1.0,a;1.1,4.1,b;4.1,5.3,a"></div>
+        <button type="button" class="watch" data-t="38.5">Watch example</button>
+      </article>
+    </div>
+  </section>
+
+  <section id="method">
+    <h2>Method</h2>
+    <p>OmniShots extends a pretrained joint audio-video model (LTX-2.3) with reference image and reference audio tokens. The backbone stays frozen; LoRA adapters and a small identity embedding are trained.</p>
+    <figure class="wide">
+      <img loading="lazy" src="static/images/method.jpg" width="1305" height="798" alt="Architecture: reference images and audios are encoded and concatenated with video and audio tokens. Each stream applies Multi-Identity Masked Attention, text cross-attention, Omni-ID Embedding, audio-video cross-attention and a feed-forward layer.">
+      <figcaption>The video and audio streams share one design. Bottom: the attention mask built from the schedule (middle) and the shared identity codes added to both streams (right).</figcaption>
+    </figure>
+    <ol class="points">
+      <li>
+        <h3>Multi-Identity Masked Attention</h3>
+        <p>If every target token can see every reference, faces blend and voices leak. A mask built from the schedule lets each video or audio token attend only to the reference of the identity assigned to its time span.</p>
+      </li>
+      <li>
+        <h3>Omni-ID Embedding</h3>
+        <p>Before audio-video cross-attention, video and audio tokens of the same identity receive the same learned code. Matching codes tell the model which voice belongs to which face, also when the speaker is off screen.</p>
+      </li>
+      <li>
+        <h3>Progressive Training</h3>
+        <p>Stage 1 trains the video stream and the audio stream separately, to inject appearance and to clone timbre. Stage 2 trains both jointly with the Omni-ID Embedding, so it can focus on binding the two.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section id="data">
+    <h2>OmniShots-Data</h2>
+    <p>Each dialogue clip is annotated with two synchronized but independently segmented tracks, a visual shot schedule and a speech schedule, which naturally covers speech across cuts, off-screen speakers and visible listeners. Every character gets a reference image and a clean reference voice clip, and a multimodal LLM writes global and per-shot captions without touching the schedules.</p>
+    <figure class="wide">
+      <img loading="lazy" src="static/images/dataset.jpg" width="2200" height="809" alt="Annotation pipeline in three stages: schedule extraction with speech recognition, diarization and shot detection; reference identity extraction with detection, segmentation and image generation; captioning and checking with a multimodal LLM.">
+      <figcaption>Annotation pipeline: (1) extract the shot and speech schedules, (2) extract a reference image and voice per identity, (3) caption and verify.</figcaption>
+    </figure>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <p>All methods are evaluated on the same 200 test samples. OmniShots has the best identity similarity, timbre similarity and audio-visual pairing accuracy among all compared systems, closed-source ones included, while its visual and audio quality scores stay close to the best.</p>
+
+    <div class="table-wrap wide">
+      <table id="main-table" class="results-table">
+        <caption>Quantitative comparison. Best value per column in bold. RAV2AV is a reference audio-video to audio-video cascade; IC is in-context reference adaptation; “–” means the metric does not apply.</caption>
+      </table>
+    </div>
+
+    <h3 class="sub">Qualitative comparison</h3>
+    <p>Frames are sampled at matched times. Boxes mark typical failures of other methods: no shot change, a wrong schedule, or mixed identities. The waveforms compare when each identity speaks.</p>
+    <figure class="wide">
+      <img loading="lazy" src="static/images/qualitative.jpg" width="2200" height="800" alt="Frames from eleven methods for a three-shot dialogue between two identities, with waveforms of the target, Seedance 2.0 and OmniShots audio.">
+    </figure>
+    <figure class="wide">
+      <img loading="lazy" src="static/images/qualitative_2.jpg" width="2200" height="682" alt="A second comparison across the same eleven methods for a two-shot dialogue.">
+      <figcaption>Closed-source models reach strong quality but may drop a shot or shift the speaker timing; OmniShots follows both schedules.</figcaption>
+    </figure>
+  </section>
+
+  <section id="ablations">
+    <h2>Ablations</h2>
+    <div class="tabs" role="tablist" aria-label="Ablation studies">
+      <button type="button" role="tab" aria-selected="true" aria-controls="abl-mask" id="tab-mask">Masked Attention</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="abl-omni" id="tab-omni" tabindex="-1">Omni-ID Embedding</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="abl-prog" id="tab-prog" tabindex="-1">Progressive Training</button>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="abl-mask" aria-labelledby="tab-mask">
+      <p>Without the mask, the two references blend into one face and voices leak between speakers. With it, identity similarity rises from 0.65 to 0.74 and timbre margin from 0.07 to 0.35.</p>
+      <figure class="wide"><img loading="lazy" src="static/images/ablation_mask_attention.jpg" width="2200" height="1151" alt="Two examples comparing frames without and with masked attention. Without it, faces of the two identities are blended."></figure>
+      <div class="table-wrap">
+        <table class="results-table small">
+          <thead><tr><th></th><th>ID-Sim ↑</th><th>ID-Cons ↑</th><th>T-Sim ↑</th><th>T-Margin ↑</th></tr></thead>
+          <tbody>
+            <tr><th>w/o visual reference mask</th><td>0.65</td><td>0.65</td><td>–</td><td>–</td></tr>
+            <tr class="ours"><th>w/ visual reference mask</th><td><b>0.74</b></td><td><b>0.69</b></td><td>–</td><td>–</td></tr>
+            <tr><th>w/o audio reference mask</th><td>–</td><td>–</td><td>0.77</td><td>0.07</td></tr>
+            <tr class="ours"><th>w/ audio reference mask</th><td>–</td><td>–</td><td><b>0.88</b></td><td><b>0.35</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="abl-omni" aria-labelledby="tab-omni" hidden>
+      <p>Without the shared identity code, the wrong person may be shown while a line is spoken. Adding it raises pairing accuracy from 0.78 to 0.86 and improves lip sync.</p>
+      <figure class="wide"><img loading="lazy" src="static/images/ablation_omni_id.jpg" width="2200" height="1151" alt="Two examples comparing frames without and with the Omni-ID Embedding."></figure>
+      <div class="table-wrap">
+        <table class="results-table small">
+          <thead><tr><th></th><th>ID-Sim ↑</th><th>ID-Cons ↑</th><th>T-Sim ↑</th><th>T-Margin ↑</th><th>Pair-Acc ↑</th><th>LSE-C ↑</th><th>LSE-D ↓</th></tr></thead>
+          <tbody>
+            <tr><th>w/o Omni-ID</th><td><b>0.78</b></td><td>0.67</td><td>0.83</td><td>0.25</td><td>0.78</td><td>2.59</td><td>10.06</td></tr>
+            <tr class="ours"><th>w/ Omni-ID</th><td>0.76</td><td><b>0.68</b></td><td><b>0.85</b></td><td><b>0.26</b></td><td><b>0.86</b></td><td><b>3.78</b></td><td><b>9.41</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="abl-prog" aria-labelledby="tab-prog" hidden>
+      <p>Training everything jointly from the start makes the objectives compete. Pre-training only video or only audio favors that modality; pre-training both gives the best balance and the highest pairing accuracy.</p>
+      <figure class="wide"><img loading="lazy" src="static/images/ablation_progressive.jpg" width="2200" height="1207" alt="Two examples comparing frames without and with progressive training. Red boxes mark incorrect identity-speech binding, green boxes correct binding."></figure>
+      <div class="table-wrap">
+        <table class="results-table small">
+          <thead><tr><th>Strategy</th><th>ID-Sim ↑</th><th>T-Sim ↑</th><th>Pair-Acc ↑</th><th>LSE-C ↑</th><th>LSE-D ↓</th></tr></thead>
+          <tbody>
+            <tr><th>Joint</th><td>0.72</td><td>0.80</td><td>0.74</td><td>3.75</td><td>9.53</td></tr>
+            <tr><th>Video → Joint</th><td>0.75</td><td>0.81</td><td>0.81</td><td><b>3.93</b></td><td><b>9.34</b></td></tr>
+            <tr><th>Audio → Joint</th><td>0.72</td><td><b>0.87</b></td><td>0.83</td><td>3.20</td><td>9.56</td></tr>
+            <tr class="ours"><th>Video &amp; Audio → Joint (ours)</th><td><b>0.76</b></td><td>0.85</td><td><b>0.86</b></td><td>3.78</td><td>9.41</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="bibtex">
+    <h2>BibTeX</h2>
+    <div class="bibtex">
+      <button type="button" id="copy-bibtex">Copy</button>
+<pre><code id="bibtex-code">@inproceedings{an2027omnishots,
+  title     = {OmniShots: Multi-Shot Audio-Video Generation from Multi-Modal Identities},
+  author    = {An, Jiachen and Pun, Chi-Man and Li, Zhiyuan and Yin, Xingyilang and Cun, Xiaodong},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</code></pre>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>The clips shown on this page are generated by the model and are for research purposes only.</p>
+</footer>
+
+<script src="static/js/main.js?v=1"></script>
+</body>
+</html>
